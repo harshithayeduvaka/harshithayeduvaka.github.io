@@ -355,4 +355,4 @@ export const books = [
   { slug: "the-mountain-is-you", title: "The Mountain Is You", author: "Brianna Wiest", shelf: "tbr", spineColor: "#141414", textColor: "#E9E4DA", height: 0.88, thickness: 38, isbn: "9355434146" },
   { slug: "the-art-of-enduring", title: "The Art of Enduring", author: "Saurabh Mukherjea & Salil Desai", spineAuthor: "Mukherjea & Desai", shelf: "tbr", spineColor: "#FFFFFF", textColor: "#06A350", height: 0.9, thickness: 50, isbn: "9377300703" },
   { slug: "marketing-management", title: "Marketing Management", author: "Philip Kotler, Kevin Lane Keller & Alexander Chernev", spineAuthor: "Kotler · Keller · Chernev", shelf: "tbr", spineColor: "#14263F", textColor: "#B8DC6A", height: 1, thickness: 62 },
-].map((b) => ({ cover: `assets/covers/${b.slug}.jpg`, ...b }));
+].map((b) => ({ cover: `assets/covers/${b.slug}.jpg?v=20261120`, ...b })); // bump ?v when a cover file is replaced
