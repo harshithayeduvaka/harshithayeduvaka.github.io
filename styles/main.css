@@ -606,7 +606,7 @@ section { position: relative; }
 .flip__cover { display: none; }
 .flip__spread { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 520px; margin-inline: auto; }
 .flip__leaf { display: contents; }
-.flip__shade { display: none; }
+.flip__shade, .flip__cast { display: none; }
 /* the six faces as three single pages, newest first: photo on top, text below */
 /* .flip__face = the page (the size container); .flip__in = its paper: ruled lines + padding in cqi */
 .flip__face { position: relative; container-type: inline-size; margin: 0; overflow: hidden; background: var(--paper); color: var(--roast); }
@@ -678,6 +678,10 @@ section { position: relative; }
   .flip__leaf > .flip__face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
   .flip__front { border-radius: 0 6px 6px 0; }
   .flip__back { transform: rotateY(180deg); border-radius: 6px 0 0 6px; }
+  /* the turning page's shadow on the page under it (app.js: opacity, scaleX, z-index follow the turn) */
+  .flip__cast { display: block; position: absolute; top: 0; bottom: 0; width: 50%; opacity: 0; pointer-events: none; }
+  .flip__cast--r { left: 50%; transform-origin: 0 50%; background: linear-gradient(90deg, rgba(43, 29, 22, .55), rgba(43, 29, 22, .32) 55%, transparent 100%); }
+  .flip__cast--l { left: 0; transform-origin: 100% 50%; background: linear-gradient(270deg, rgba(43, 29, 22, .55), rgba(43, 29, 22, .32) 55%, transparent 100%); }
   .flip__shade { display: block; position: absolute; inset: 0; z-index: 2; opacity: 0; pointer-events: none;
     background: linear-gradient(90deg, rgba(43, 29, 22, .5), rgba(43, 29, 22, .15) 60%, rgba(43, 29, 22, .05)); }
   /* dots: which spread is open; each jumps there */
@@ -815,12 +819,25 @@ section { position: relative; }
   background-color: var(--paper);
   background-image:
     linear-gradient(100deg, rgba(255, 255, 255, .32), rgba(255, 255, 255, 0) 40%, rgba(43, 29, 22, .04)), /* soft light across the sheet */
+    radial-gradient(120% 90% at 50% 45%, transparent 60%, rgba(120, 84, 52, .07) 100%), /* edges a shade darker, like handled paper */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .16 0 0 0 .55 -.22'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23t)'/%3E%3C/svg%3E"), /* fine, even paper tooth (a texture, not specks) */
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .2 -.07'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E"), /* soft, uneven tone like recycled pulp (no specks) */
     repeating-linear-gradient(to bottom, transparent 0 calc(var(--lh) - 1px), var(--rule) calc(var(--lh) - 1px) var(--lh));
-  background-position: 0 0, 0 0, 0 -.38em; /* rules sit just under the text's baseline */
+  background-position: 0 0, 0 0, 0 0, 0 0, 0 -.38em; /* rules sit just under the text's baseline */
   border-radius: 2px;
-  box-shadow: 0 1px 1px rgba(43, 29, 22, .1), 0 18px 28px -16px rgba(43, 29, 22, .38), 0 44px 70px -44px rgba(43, 29, 22, .45);
+  box-shadow: 0 1px 1px rgba(43, 29, 22, .1), 0 18px 28px -16px rgba(43, 29, 22, .38), 0 44px 70px -44px rgba(43, 29, 22, .45),
+    inset 0 0 0 1px rgba(255, 255, 255, .5), inset 0 -1px 0 rgba(120, 84, 52, .12); /* a clean cut edge */
   transform: rotate(-1.5deg);
+}
+/* the bottom-right corner lifts a little off the desk: a soft highlight on the curl, a shadow under it */
+.letter::after {
+  content: ""; position: absolute; right: 0; bottom: 0; width: 22%; height: 26%; pointer-events: none;
+  border-bottom-right-radius: 2px;
+  background: linear-gradient(315deg, rgba(120, 84, 52, .10), rgba(255, 255, 255, .18) 18%, transparent 46%);
+}
+.letter::before {
+  content: ""; position: absolute; z-index: -1; right: 2%; bottom: 0; width: 26%; height: 14px; pointer-events: none;
+  border-radius: 50%; background: rgba(43, 29, 22, .28); filter: blur(8px); transform: translate(4px, 6px) rotate(-2deg);
 }
 .about-me__body { max-width: 68ch; }
 .about-me__body p { font-size: var(--fs-18); line-height: var(--lh); color: var(--roast); }
@@ -1149,7 +1166,9 @@ html.deck-open { overflow: hidden; }
 .cup-progress__handle { fill: none; stroke: var(--espresso); stroke-width: 3; stroke-linecap: round; }
 .cup-progress__coffee { fill: var(--espresso); }
 .cup-progress__crema { fill: var(--caramel); }
-.cup-progress__level { transition: transform .12s linear; }
+/* the coffee's surface keeps moving gently (a slow ripple sliding across) */
+.cup-progress__wave { animation: cup-wave 2.8s linear infinite; }
+@keyframes cup-wave { to { transform: translateX(-12px); } }
 /* steam: a slow curl, low opacity, on a 3.6s loop */
 .cup-progress__steam path { fill: none; stroke: var(--text-muted); stroke-width: 1.6; stroke-linecap: round; opacity: 0; animation: cup-steam 3.6s ease-in-out infinite; }
 .cup-progress__steam path + path { animation-delay: 1.8s; }
@@ -1171,6 +1190,7 @@ html.deck-open { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cup-progress__steam { display: none; }
+  .cup-progress__wave { animation: none; }
   .cup-progress, .cup-progress__level, .cup-progress__refill { transition: none; }
 }
 

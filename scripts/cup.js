@@ -1,6 +1,7 @@
 // cup.js — reading progress as a cup of coffee (fixed, bottom left; the music player is on the right).
 // Full at the top of the page, empty at the bottom. When scrolling stops the coffee sloshes once.
-// At the bottom a "Refill?" button appears: it glides back to the top.
+// At the bottom a "Refill?" button appears: it glides back to the top. The level glides (GSAP quickTo), the
+// coffee leans with scroll speed and wobbles back (elastic), and its surface ripples (CSS).
 // Only transform/opacity animate. Reduced motion: the level still follows the page, but no slosh,
 // no steam, and the refill jumps straight to the top.
 // The cup itself is decoration (aria-hidden); the Refill button is the only control.
@@ -21,10 +22,10 @@ export function initCup({ gsap, reduced, getLenis }) {
       <path class="cup-progress__body" d="M12 18h34v26a12 12 0 0 1-12 12h-10a12 12 0 0 1-12-12z"/>
       <g clip-path="url(#cupInside)">
         <g class="cup-progress__level">
-          <g class="cup-progress__slosh">
+          <g class="cup-progress__slosh"><g class="cup-progress__wave">
             <path class="cup-progress__coffee" d="M4 21.5q6-2.2 12 0t12 0t12 0t12 0t12 0v44h-60z"/>
             <path class="cup-progress__crema" d="M4 21.5q6-2.2 12 0t12 0t12 0t12 0t12 0v2.6q-6 2.2-12 0t-12 0t-12 0t-12 0t-12 0z"/>
-          </g>
+          </g></g>
         </g>
       </g>
       <path class="cup-progress__rim" d="M12 18h34"/>
@@ -37,13 +38,21 @@ export function initCup({ gsap, reduced, getLenis }) {
   const refill = wrap.querySelector(".cup-progress__refill");
   const hero = document.querySelector(".hero");
 
-  let p = 0, empty = false, stopTimer = 0, raf = 0;
+  // the level glides to where the page is (a little behind it, like liquid); the coffee leans
+  // against the direction of scrolling, more when scrolling fast, and wobbles back when it stops
+  const levelTo = gsap.quickTo(level, "y", { duration: reduced ? 0.01 : 0.8, ease: "power3.out" });
+  gsap.set(slosh, { transformOrigin: "50% 30%" });
+  const tiltTo = (r) => { if (!reduced) gsap.to(slosh, { rotation: r, duration: 0.35, ease: "power2.out", overwrite: true }); };
+  let p = 0, empty = false, stopTimer = 0, raf = 0, lastY = scrollY, lastT = performance.now();
   const update = () => {
     raf = 0;
     const max = document.documentElement.scrollHeight - innerHeight;
-    const y = scrollY;
+    const y = scrollY, now = performance.now();
     p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
-    level.style.transform = `translateY(${FULL_Y + (EMPTY_Y - FULL_Y) * p}px)`;
+    levelTo(FULL_Y + (EMPTY_Y - FULL_Y) * p);
+    const v = (y - lastY) / Math.max(16, now - lastT); // px per ms
+    lastY = y; lastT = now;
+    if (p < 0.97) tiltTo(Math.max(-9, Math.min(9, -v * 7)));
     // shown once the visitor is past the top of the desk (the desk has its own cappuccino)
     wrap.classList.toggle("is-on", y > (hero ? hero.offsetHeight * 0.35 : 200));
     const isEmpty = p > 0.985;
@@ -58,15 +67,10 @@ export function initCup({ gsap, reduced, getLenis }) {
     clearTimeout(stopTimer);
     if (!reduced) stopTimer = setTimeout(settle, 160);
   };
-  // scrolling stopped: the coffee sloshes once, a small damped rock (~0.5s)
+  // scrolling stopped: the coffee swings past level and back a few times, dying away (~1s)
   const settle = () => {
-    if (p > 0.97) return; // nothing left to slosh
-    gsap.fromTo(slosh, { rotation: 0 }, { keyframes: [
-      { rotation: 5, duration: 0.12, ease: "sine.out" },
-      { rotation: -3.2, duration: 0.14, ease: "sine.inOut" },
-      { rotation: 1.4, duration: 0.12, ease: "sine.inOut" },
-      { rotation: 0, duration: 0.12, ease: "sine.out" },
-    ], transformOrigin: "50% 30%", overwrite: true });
+    if (reduced) return;
+    gsap.to(slosh, { rotation: 0, duration: 1.3, ease: "elastic.out(1, 0.28)", overwrite: true });
   };
 
   refill.addEventListener("click", () => {

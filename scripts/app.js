@@ -1,12 +1,12 @@
 // app.js — motion orchestration, desk interactions, section rendering.
-import { play, playFile } from "./sound.js?v=20261119p";
-import { initMusic } from "./music.js?v=20261119p";
-import { initBookshelf } from "./bookshelf.js?v=20261119p";
-import { doodles } from "./doodles.js?v=20261119p";
-import { initCup } from "./cup.js?v=20261119p";
+import { play, playFile } from "./sound.js?v=20261120c";
+import { initMusic } from "./music.js?v=20261120c";
+import { initBookshelf } from "./bookshelf.js?v=20261120c";
+import { doodles } from "./doodles.js?v=20261120c";
+import { initCup } from "./cup.js?v=20261120c";
 import {
   meta, about, kit, tools, experience, projects, playlist, books, marquee,
-} from "./content.js?v=20261119p";
+} from "./content.js?v=20261120c";
 
 const { gsap, ScrollTrigger, Lenis } = window;
 gsap.registerPlugin(ScrollTrigger);
@@ -20,7 +20,7 @@ const canDrag = matchMedia("(pointer: fine)").matches; // mouse/trackpad: object
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 // bump with the ?v= in index.html whenever an image in assets/ is replaced, so browsers refetch it
-const ASSET_V = "20261119p";
+const ASSET_V = "20261120c";
 
 // ------------------------------------------------------------------
 // Paris time + theme (light = Iced Latte / dark = Espresso). The lamp on the desk switches it; with no saved choice it follows the time of day in Paris (evening = lamp on).
@@ -221,14 +221,23 @@ function passKit() {
         else if (k.sound === "ring" || k.sound === "snap") playFile(`assets/sounds/${k.sound}.mp3`, k.sound, 2);
         else if (k.sound === "lamp") { // pull the chain: it swings and settles (~0.4s), the light switches
           playFile("assets/sounds/lamp.mp3", "lamp", 1);
-          if (!reduced) gsap.fromTo($(".lamp-chain", b), { rotation: 0, y: 0 }, { keyframes: [
-            { y: 3, rotation: 0, duration: 0.07, ease: "power1.out" },
-            { y: 0, rotation: 16, duration: 0.1, ease: "power1.out" },
-            { rotation: -10, duration: 0.1, ease: "sine.inOut" },
-            { rotation: 5, duration: 0.08, ease: "sine.inOut" },
-            { rotation: 0, duration: 0.1, ease: "sine.out" },
-          ] });
+          if (!reduced) {
+            const chain = $(".lamp-chain", b);
+            gsap.killTweensOf(chain);
+            gsap.timeline()
+              .to(chain, { y: 5, duration: 0.09, ease: "power2.in" })                  // pulled down
+              .to(chain, { y: 0, duration: 0.35, ease: "back.out(2.6)" })               // let go, springs back up
+              .fromTo(chain, { rotation: 18 }, { rotation: 0, duration: 1.8, ease: "elastic.out(1, 0.16)" }, "<"); // and swings, dying away
+          }
+          const wasOn = root.dataset.theme === "dark";
           toggleLamp();
+          if (!reduced && !wasOn) { // a bulb doesn't fade on: it flickers, then holds
+            const lights = [$(".lamp-glow", b), $(".lamp-cone", grid)].filter(Boolean);
+            gsap.timeline({ onComplete: () => gsap.set(lights, { clearProps: "opacity,transition" }) })
+              .set(lights, { transition: "none", opacity: 0 })
+              .to(lights, { keyframes: [{ opacity: 0.75, duration: 0.05 }, { opacity: 0.2, duration: 0.07 }, { opacity: 0.9, duration: 0.06 },
+                { opacity: 0.55, duration: 0.08 }, { opacity: 1, duration: 0.3, ease: "power1.out" }] });
+          }
         }
         else play(k.sound);
         if (k.sound === "shutter") ejectPrint();
@@ -406,10 +415,14 @@ function passKit() {
     deskIntro = gsap.timeline({ paused: true, onStart: () => grid.classList.add("is-intro") });
     order.forEach((el, i) => {
       const a = arrive[Object.keys(arrive)[i]];
+      // set down by hand: it arrives a little turned, overshoots a hair and settles; the fade is quicker
+      const r0 = parseFloat(el.style.getPropertyValue("--r")) || 0;
+      const twist = (i % 2 ? 1 : -1) * (a.s ? 2 : 4);
       deskIntro.fromTo(el,
-        { opacity: 0, "--dx": (a.dx || 0) * W() + "px", "--dy": (a.dy || 0) * W() + "px", "--s": a.s || 1 },
-        { opacity: 1, "--dx": "0px", "--dy": "0px", "--s": 1, duration: 0.4, ease: "power2.out",
-          onComplete: () => el.classList.remove("is-airborne") }, i * 0.13);
+        { "--dx": (a.dx || 0) * W() + "px", "--dy": (a.dy || 0) * W() + "px", "--s": a.s || 1, "--r": r0 + twist + "deg" },
+        { "--dx": "0px", "--dy": "0px", "--s": 1, "--r": r0 + "deg", duration: 0.55, ease: "back.out(1.15)",
+          onComplete: () => el.classList.remove("is-airborne") }, i * 0.13)
+        .fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power1.out" }, i * 0.13);
     });
     if (folderEl) deskIntro.to(folderEl, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out", clearProps: "transform,opacity" }, order.length * 0.13);
 
@@ -456,12 +469,20 @@ function passKit() {
         const start = { x: cx - hw * Math.cos(th) + nx, y: cy - hw * Math.sin(th) + ny };
         const end = { x: cx + hw * Math.cos(th) + nx, y: cy + hw * Math.sin(th) + ny };
         const dur = Math.max(0.28, 1.7 * widths[i] / total);
-        tl.to(pen, { ...to(start), "--s": 1.08, duration: i ? 0.2 : 0.3, ease: "power2.inOut" }) // travel, lifted
-          .to(pen, { "--s": 1, duration: 0.06 })                                                  // nib down
-          .to(im, { clipPath: "inset(-40% -5% -40% -5%)", duration: dur, ease: "none" }, "<")
-          .to(pen, { ...to(end), duration: dur, ease: "none" }, "<");
+        const beats = Math.max(1, Math.round(dur / 0.2)); // one small up-down per letter, roughly
+        tl.to(pen, { ...to(start), "--s": 1.08, duration: i ? 0.24 : 0.32, ease: "sine.inOut" }) // travel, lifted
+          .to(pen, { "--s": 1, duration: 0.07, ease: "power1.in" })                                // nib down
+          // ink and pen share one ease, so the point stays on the ink while it speeds up and slows down
+          .to(im, { clipPath: "inset(-40% -5% -40% -5%)", duration: dur, ease: "power1.inOut" }, "<")
+          .to(pen, { ...to(end), duration: dur, ease: "power1.inOut" }, "<")
+          // the hand: a slight rock of the pen around its point while writing
+          .fromTo(penBody, { rotation: 0, y: 0 }, { rotation: 1.6, y: -1, transformOrigin: "35% 100%", duration: dur / (beats * 2),
+            ease: "sine.inOut", yoyo: true, repeat: beats * 2 - 1, immediateRender: false }, "<")
+          .set(penBody, { clearProps: "transform" });
       });
-      tl.to(pen, { "--dx": "0px", "--dy": "0px", "--s": 1, duration: 0.45, ease: "power2.inOut" }); // back to rest; the nib stays out
+      tl.to(pen, { "--s": 1.06, duration: 0.12, ease: "power1.out" }) // lifted off the page...
+        .to(pen, { "--dx": "0px", "--dy": "0px", duration: 0.55, ease: "sine.inOut" }, "<")   // ...carried back
+        .to(pen, { "--s": 1, duration: 0.2, ease: "power2.in" }, ">-0.2");                      // ...and laid down; the nib stays out
     }, "+=0.15");
   }
 
@@ -683,6 +704,7 @@ function pass03() {
         ${photo(a, 1, "flip__left")}
         <div class="flip__leaf flip__leaf--1">${text(a, 1, "flip__front")}${photo(b, 2, "flip__back")}<span class="flip__shade" aria-hidden="true"></span></div>
         <div class="flip__leaf flip__leaf--2">${text(b, 2, "flip__front")}${photo(c, 3, "flip__back")}<span class="flip__shade" aria-hidden="true"></span></div>
+        <span class="flip__cast flip__cast--r" aria-hidden="true"></span><span class="flip__cast flip__cast--l" aria-hidden="true"></span>
         ${text(c, 3, "flip__right")}
       </div>
     </div>
@@ -698,10 +720,24 @@ function pass03() {
     const dots = $$(".flip__dot", root3);
     // timeline in "turns": leaf 1 turns over 0..1, a short rest, leaf 2 over 1.25..2.25, rest
     gsap.set(leaves, { transformPerspective: 1600, transformOrigin: "0% 50%" }); // perspective ~1600px, hinged on the spine
+    const [castR, castL] = [$(".flip__cast--r", root3), $(".flip__cast--l", root3)];
+    let wasTurned = null;
     const sync = () => {
-      const turned = leaves.map((l) => (gsap.getProperty(l, "rotationY") || 0) < -90);
+      const rot = leaves.map((l) => gsap.getProperty(l, "rotationY") || 0);
+      const turned = rot.map((r) => r < -90);
+      // a page rustles as it goes over the spine (either way). assets/sounds/pageflip.mp3 if she adds one,
+      // else the synth "page" sound. Browsers only allow sound after a click or key press on the page,
+      // so it's silent until the visitor has interacted (never autoplayed); the mute button applies.
+      if (wasTurned && turned.some((t, i) => t !== wasTurned[i]) && navigator.userActivation?.hasBeenActive) {
+        playFile("assets/sounds/pageflip.mp3", "page", 1.2);
+      }
+      wasTurned = turned;
       // a turned leaf lies on the left, above the earlier ones
-      leaves.forEach((l, i) => { l.style.zIndex = turned[i] ? 10 + i : 3 - i; });
+      leaves.forEach((l, i) => { l.style.zIndex = turned[i] ? 20 + 2 * i : (3 - i) * 2; });
+      // the shadow of the page in the air falls just under that page, on whatever lies beneath it
+      const moving = rot.findIndex((r) => r < -0.5 && r > -179.5);
+      castR.style.zIndex = moving < 0 ? 0 : (3 - moving) * 2 - 1;
+      castL.style.zIndex = moving < 0 ? 0 : 20 + 2 * moving - 1;
       // only the visible text can be reached with the keyboard
       $$(".flip__front", root3).forEach((f, i) => { f.inert = turned[i] || (i > 0 && !turned[i - 1]); });
       const at = turned[1] ? 2 : turned[0] ? 1 : 0;
@@ -710,17 +746,25 @@ function pass03() {
     const tl = gsap.timeline({ defaults: { ease: "none" }, onUpdate: sync });
     leaves.forEach((leaf, i) => {
       const t0 = i * 1.25;
-      tl.fromTo(leaf, { rotationY: 0 }, { rotationY: -180, duration: 1, ease: "power1.inOut" }, t0)
+      const ir = { immediateRender: false };
+      tl.fromTo(leaf, { rotationY: 0 }, { rotationY: -180, duration: 1, ease: "sine.inOut" }, t0)
+        // paper isn't rigid: it lifts toward you and bows a little mid-turn, then lies flat again
+        .fromTo(leaf, { z: 0, skewY: 0 }, { z: 46, skewY: -3.5, duration: 0.5, ease: "sine.out", ...ir }, t0)
+        .to(leaf, { z: 0, skewY: 0, duration: 0.5, ease: "sine.in" }, t0 + 0.5)
         // the shade darkens the page as it lifts toward the reader, then clears as it lands
-        .fromTo(shades[i], { opacity: 0 }, { opacity: 0.32, duration: 0.5, ease: "power1.in" }, t0)
-        .to(shades[i], { opacity: 0, duration: 0.5, ease: "power1.out" }, t0 + 0.5);
+        .fromTo(shades[i], { opacity: 0 }, { opacity: 0.32, duration: 0.5, ease: "power1.in", ...ir }, t0)
+        .to(shades[i], { opacity: 0, duration: 0.5, ease: "power1.out" }, t0 + 0.5)
+        // its shadow: across the right page as it lifts, then across the left page as it comes down
+        .fromTo(castR, { opacity: 0, scaleX: 1 }, { opacity: 0.6, scaleX: 0.6, duration: 0.45, ease: "sine.in", ...ir }, t0)
+        .to(castR, { opacity: 0, duration: 0.06 }, t0 + 0.45)
+        .fromTo(castL, { opacity: 0.6, scaleX: 0.75 }, { opacity: 0, scaleX: 1.15, duration: 0.5, ease: "sine.out", ...ir }, t0 + 0.5); // wider than the page, so it shows past its edge
     });
     tl.to({}, { duration: 0.2 }); // a beat on the last spread before the page scrolls on
     const total = tl.duration();
     const stops = [0, 1.1 / total, 2.35 / total]; // progress at which each spread is fully open
 
     const st = ScrollTrigger.create({
-      trigger: "#p03", start: "top top", end: "+=" + Math.round(innerHeight * 2.5), pin: true, scrub: 0.6,
+      trigger: "#p03", start: "top top", end: "+=" + Math.round(innerHeight * 2.5), pin: true, scrub: 1.1,
       animation: tl,
     });
     sync();
