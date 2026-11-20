@@ -65,7 +65,7 @@ never advances; inject `*{transition:none!important}` in test harnesses to see f
   .reveal only hides until .is-in (it used to set transform:none and cancel the cards' hover lift).
 
 ## Background doodles (2026-11-19)
-- app.js bgDoodles(): 7 of her doodles (scripts/doodles.js) placed in the side margins of #p05, #about, #close (not the pinned #p03), opacity .24 in var(--text), slight tilt, z-index -1 (behind content); shown from 900px; aria-hidden.
+- app.js bgDoodles(): 7 of her doodles (scripts/doodles.js) placed in the side margins of #p05, #about, #close (not the pinned #p03), opacity .24 in var(--text), slight tilt, z-index -1 (behind content); shown from 900px; the croissant is her own drawing (assets/doodles/croissant.png = ink mask, filled with the ink colour via CSS mask, opacity .34 + larger since its lines are finer); aria-hidden.
 
 ## Stack
 - Plain HTML + CSS + ES modules. No build step, no framework.

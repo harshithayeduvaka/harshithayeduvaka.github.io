@@ -1,12 +1,12 @@
 // app.js — motion orchestration, desk interactions, section rendering.
-import { play, playFile } from "./sound.js?v=20261119o";
-import { initMusic } from "./music.js?v=20261119o";
-import { initBookshelf } from "./bookshelf.js?v=20261119o";
-import { doodles } from "./doodles.js?v=20261119o";
-import { initCup } from "./cup.js?v=20261119o";
+import { play, playFile } from "./sound.js?v=20261119p";
+import { initMusic } from "./music.js?v=20261119p";
+import { initBookshelf } from "./bookshelf.js?v=20261119p";
+import { doodles } from "./doodles.js?v=20261119p";
+import { initCup } from "./cup.js?v=20261119p";
 import {
   meta, about, kit, tools, experience, projects, playlist, books, marquee,
-} from "./content.js?v=20261119o";
+} from "./content.js?v=20261119p";
 
 const { gsap, ScrollTrigger, Lenis } = window;
 gsap.registerPlugin(ScrollTrigger);
@@ -20,7 +20,7 @@ const canDrag = matchMedia("(pointer: fine)").matches; // mouse/trackpad: object
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 // bump with the ?v= in index.html whenever an image in assets/ is replaced, so browsers refetch it
-const ASSET_V = "20261119o";
+const ASSET_V = "20261119p";
 
 // ------------------------------------------------------------------
 // Paris time + theme (light = Iced Latte / dark = Espresso). The lamp on the desk switches it; with no saved choice it follows the time of day in Paris (evening = lamp on).
@@ -1021,7 +1021,7 @@ function bgDoodles() {
   const spots = [
     ["#p05", "coffee-cup", "top:6%; left:1.6vw", -8],
     ["#p05", "paper-plane", "top:62%; right:1.8vw", 10],
-    ["#about", "croissant", "top:4%; right:1.8vw", 12],
+    ["#about", "img:croissant", "top:3%; right:1.2vw", 6], // her own drawing (assets/doodles/croissant.png)
     ["#about", "open-book", "top:38%; left:1.4vw", -6],
     ["#about", "chess-knight", "top:74%; right:2vw", 6],
     ["#close", "eiffel-tower", "top:12%; left:1.8vw", -4],
@@ -1029,8 +1029,13 @@ function bgDoodles() {
   ];
   spots.forEach(([sel, name, pos, r]) => {
     const host = $(sel);
-    if (!host || !doodles[name]) return;
-    host.insertAdjacentHTML("beforeend", `<span class="bg-doodle" aria-hidden="true" style="${pos}; --r:${r}deg">${doodles[name]}</span>`);
+    if (!host) return;
+    // "img:name" = one of her drawings, scanned: an ink mask filled with the ink colour, so it matches the SVG doodles
+    const art = name.startsWith("img:")
+      ? `<span class="doodle doodle--ink" style="--ink:url('assets/doodles/${name.slice(4)}.png?v=${ASSET_V}')"></span>`
+      : doodles[name];
+    if (!art) return;
+    host.insertAdjacentHTML("beforeend", `<span class="bg-doodle${name.startsWith("img:") ? " bg-doodle--ink" : ""}" aria-hidden="true" style="${pos}; --r:${r}deg">${art}</span>`);
   });
 }
 

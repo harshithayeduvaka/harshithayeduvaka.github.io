@@ -1184,6 +1184,10 @@ html.deck-open { overflow: hidden; }
     color: var(--text); opacity: .24; rotate: var(--r, 0deg);
   }
   .bg-doodle .doodle { display: block; width: 100%; height: auto; }
+  /* her scanned drawings: ink lines are finer than the SVG strokes, so a little bigger and stronger to match */
+  .bg-doodle--ink { width: clamp(84px, 8.4vw, 140px); opacity: .34; }
+  .doodle--ink { aspect-ratio: 790 / 560; background: currentColor;
+    -webkit-mask: var(--ink) center / contain no-repeat; mask: var(--ink) center / contain no-repeat; }
 }
 
 /* scroll reveal (app.js reveal(): IntersectionObserver adds .is-in). --i staggers the cards. */
