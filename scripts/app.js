@@ -1,12 +1,12 @@
 // app.js — motion orchestration, desk interactions, section rendering.
-import { play, playFile } from "./sound.js?v=20261120f";
-import { initMusic } from "./music.js?v=20261120f";
-import { initBookshelf } from "./bookshelf.js?v=20261120f";
-import { doodles } from "./doodles.js?v=20261120f";
-import { initCup } from "./cup.js?v=20261120f";
+import { play, playFile } from "./sound.js?v=20261120g";
+import { initMusic } from "./music.js?v=20261120g";
+import { initBookshelf } from "./bookshelf.js?v=20261120g";
+import { doodles } from "./doodles.js?v=20261120g";
+import { initCup } from "./cup.js?v=20261120g";
 import {
   meta, about, kit, tools, experience, projects, playlist, books, marquee,
-} from "./content.js?v=20261120f";
+} from "./content.js?v=20261120g";
 
 const { gsap, ScrollTrigger, Lenis } = window;
 gsap.registerPlugin(ScrollTrigger);
@@ -20,7 +20,7 @@ const canDrag = matchMedia("(pointer: fine)").matches; // mouse/trackpad: object
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 // bump with the ?v= in index.html whenever an image in assets/ is replaced, so browsers refetch it
-const ASSET_V = "20261120f";
+const ASSET_V = "20261120g";
 
 // ------------------------------------------------------------------
 // Paris time + theme (light = Iced Latte / dark = Espresso). The lamp on the desk switches it; with no saved choice it follows the time of day in Paris (evening = lamp on).
@@ -1059,6 +1059,56 @@ function reveal(els) {
 }
 
 // ------------------------------------------------------------------
+// Pick things up: the notebook, the letter and each bookshelf can be dragged anywhere on the page
+// (mouse/trackpad; on touch a drag would fight scrolling). Nothing is saved, so a refresh puts
+// everything back. Uses the CSS `translate` property, so it never fights the objects' own transforms
+// (the letter's tilt, GSAP animations). A press that doesn't move still clicks (books, links, dots).
+// ------------------------------------------------------------------
+function draggables() {
+  if (!canDrag) return;
+  let top = 40;
+  const make = (el) => {
+    if (!el) return;
+    el.classList.add("is-draggable");
+    let sx, sy, sScroll, ox = 0, oy = 0, dx = 0, dy = 0, down = false, moved = false;
+    el.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || e.pointerType !== "mouse") return;
+      down = true; moved = false;
+      sx = e.clientX; sy = e.clientY; sScroll = scrollY; ox = dx; oy = dy;
+    });
+    const move = (e) => {
+      if (!down) return;
+      const mx = e.clientX - sx, my = e.clientY - sy + (scrollY - sScroll);
+      if (!moved && Math.hypot(mx, my) < 6) return; // still a click
+      if (!moved) {
+        moved = true;
+        el.classList.add("is-dragging"); document.documentElement.classList.add("is-dragging-obj");
+        el.style.zIndex = ++top; // the last one picked up lies on top
+      }
+      dx = ox + mx; dy = oy + my;
+      el.style.translate = `${dx}px ${dy}px`;
+    };
+    const up = () => {
+      if (!down) return;
+      down = false;
+      if (!moved) return;
+      el.classList.remove("is-dragging"); document.documentElement.classList.remove("is-dragging-obj");
+      // a drag ends with a click on whatever was under the pointer (a book, a link): swallow that one
+      // (only that one: it expires right after, so a later real click is never eaten)
+      const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+      addEventListener("click", eat, { capture: true, once: true });
+      setTimeout(() => removeEventListener("click", eat, true), 0);
+    };
+    addEventListener("pointermove", move);
+    addEventListener("pointerup", up);
+    addEventListener("pointercancel", up);
+  };
+  make($(".flip__book"));
+  make($(".letter-wrap"));
+  $$("#shelves .shelf").forEach(make);
+}
+
+// ------------------------------------------------------------------
 // A few doodles, faint, in the empty side margins (CSS shows them on wide screens only).
 // Not in the pinned notebook section, so nothing hangs still while the pages turn.
 // ------------------------------------------------------------------
@@ -1143,7 +1193,7 @@ function clockFace(btn) {
 // ------------------------------------------------------------------
 async function init() {
   // Build all passes defensively — one failure must not freeze the page.
-  const passes = { themeSwitch, bgDoodles, coffeeProgress: () => initCup({ gsap, reduced, getLenis: () => lenis }), passKit, passToolkit, pass03, pass05, passAboutMe, passBookshelf, revealTitles, contact, contactForm };
+  const passes = { themeSwitch, bgDoodles, coffeeProgress: () => initCup({ gsap, reduced, getLenis: () => lenis }), passKit, passToolkit, pass03, pass05, passAboutMe, passBookshelf, revealTitles, draggables, contact, contactForm };
   for (const [name, fn] of Object.entries(passes)) {
     try { fn(); } catch (e) { console.error(`[${name}] failed:`, e); }
   }

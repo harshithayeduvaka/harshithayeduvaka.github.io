@@ -77,6 +77,9 @@ never advances; inject `*{transition:none!important}` in test harnesses to see f
 - Lamp: chain pulled down, springs back, pendulum swing (elastic, 1.8s); turning on flickers the glow + cone before holding.
 - Letter paper: fine even grain (high-frequency noise, low alpha), darker handled edges, clean cut edge, lifted bottom-right corner.
 
+## Draggable objects (2026-11-20)
+- app.js draggables(): .flip__book, .letter-wrap and each #shelves .shelf can be dragged anywhere (mouse/trackpad only, canDrag). CSS `translate` (separate from their transforms), z-index rises for the last one picked up, scale 1.015 while held. 6px threshold: a press without movement still clicks; the click that ends a drag is swallowed once. Nothing saved: refresh resets.
+
 ## Stack
 - Plain HTML + CSS + ES modules. No build step, no framework.
 - Vendored libraries in `vendor/` (no CDN): GSAP 3.13 + ScrollTrigger, Lenis 1.1.13. (Three.js removed

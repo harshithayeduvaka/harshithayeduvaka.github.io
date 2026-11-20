@@ -1210,6 +1210,14 @@ html.deck-open { overflow: hidden; }
     -webkit-mask: var(--ink) center / contain no-repeat; mask: var(--ink) center / contain no-repeat; }
 }
 
+/* draggable objects (app.js draggables): the notebook, the letter, the shelves. `translate` moves them,
+   `scale` lifts them a touch while held; both are separate from their own transforms. */
+.is-draggable { position: relative; cursor: grab; transition: scale var(--dur-fast) var(--ease); }
+.is-draggable.is-dragging { cursor: grabbing; scale: 1.015; }
+.letter-wrap.is-dragging .letter, .shelf.is-dragging .shelf__plank { filter: drop-shadow(0 24px 30px rgba(43, 29, 22, .25)); }
+html.is-dragging-obj, html.is-dragging-obj * { user-select: none !important; -webkit-user-select: none !important; cursor: grabbing !important; }
+@media (prefers-reduced-motion: reduce) { .is-draggable { transition: none; } .is-draggable.is-dragging { scale: none; } }
+
 /* scroll reveal (app.js reveal(): IntersectionObserver adds .is-in). --i staggers the cards. */
 /* hidden only until revealed; after that the element's own transform rules (e.g. the cards' hover
    lift) apply again (setting transform: none here used to cancel the lift) */
