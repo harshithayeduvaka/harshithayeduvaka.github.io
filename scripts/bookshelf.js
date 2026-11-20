@@ -85,6 +85,17 @@ export function initBookshelf({ root, books, gsap, reduced, getLenis = () => nul
   const vSpine = $(".bookview__spine"), cover = $(".bookview__cover"), img = $(".bookview__cover img");
   const cap = $(".bookview__cap");
 
+  // each cover's own proportions, so the pulled-out book is shaped like it and nothing is cropped.
+  // Read ahead of time (when the shelf comes into view), so the shape is known before the book flies out.
+  const stage = $(".bookview__stage"), ratios = new Map();
+  const ratioOf = (w, h) => Math.max(0.55, Math.min(0.85, w / h)); // within real book shapes
+  const shape = (b) => stage.style.setProperty("--cw", `calc(var(--ch) * ${ratios.get(b.slug) || 0.66})`);
+  new IntersectionObserver((entries, io) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    books.forEach((b) => { const im = new Image(); im.onload = () => ratios.set(b.slug, ratioOf(im.naturalWidth, im.naturalHeight)); im.src = b.cover; });
+  }, { rootMargin: "400px" }).observe(root);
+
   // cover: her file → Open Library (ISBN, else title + author search) → typographic cover
   let coverToken = 0;
   function loadCover(b) {
@@ -109,7 +120,11 @@ export function initBookshelf({ root, books, gsap, reduced, getLenis = () => nul
       }
       // nothing found: the typographic cover stays
     };
-    img.onload = () => { if (token === coverToken) cover.classList.add("has-img"); };
+    img.onload = () => {
+      if (token !== coverToken) return;
+      if (!ratios.has(b.slug)) { ratios.set(b.slug, ratioOf(img.naturalWidth, img.naturalHeight)); shape(b); }
+      cover.classList.add("has-img");
+    };
     img.onerror = next;
     next();
   }
@@ -142,6 +157,7 @@ export function initBookshelf({ root, books, gsap, reduced, getLenis = () => nul
     $(".bookview__shelf").textContent = b.shelf === "read" ? "Read & loved" : "Up next";
     $(".bookview__title").textContent = b.title;
     $(".bookview__author").textContent = b.author;
+    shape(b);
     loadCover(b);
 
     const spineEl = btn.querySelector(".book__spine");
