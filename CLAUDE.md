@@ -68,9 +68,9 @@ never advances; inject `*{transition:none!important}` in test harnesses to see f
 - app.js bgDoodles(): 7 of her doodles (scripts/doodles.js) placed in the side margins of #p05, #about, #close (not the pinned #p03), opacity .24 in var(--text), slight tilt, z-index -1 (behind content); shown from 900px; the croissant is her own drawing (assets/doodles/croissant.png = ink mask, filled with the ink colour via CSS mask, opacity .34 + larger since its lines are finer); aria-hidden.
 
 ## Fluid motion pass (2026-11-20)
-- Notebook: leaf turns with sine.inOut, lifts toward the reader (z 46) and bows (skewY -3.5) mid-turn; its shadow (.flip__cast--r/--l,
+- Notebook: leaf turns with sine.inOut, flat at rest (short hold per spread), lifts toward the reader (z 32) and bows (skewY -1.6) only around mid-turn; its shadow (.flip__cast--r/--l,
   z-index set in sync()) falls on the page beneath; scrub 1.1. Page-flip sound when a leaf crosses the spine (either way):
-  assets/sounds/pageflip.mp3 if added, else synth "page"; only after the visitor has interacted (navigator.userActivation).
+  assets/sounds/pageflip.mp3 if added, else synth "pageflip" (swoosh + paper crackle + landing slap, sound.js); only after the visitor has interacted (navigator.userActivation).
 - Coffee cup: level glides (gsap.quickTo y, 0.8s), coffee leans with scroll speed (max 9deg) and settles with an elastic wobble;
   surface ripple = CSS .cup-progress__wave loop.
 - Desk intro: objects arrive slightly turned, settle with back.out(1.15); pen writes with power1.inOut and rocks gently around its point.

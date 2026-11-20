@@ -75,6 +75,33 @@ const SOUNDS = {
     tick(t + 0.09, 1900, 0.018, 0.14);
   },
   // page turn: a sweep of paper noise that swells and flicks off
+  // a real page turn: the air swoosh as the sheet moves, the papery crackle of it bending, and a soft
+  // slap as it lands flat (notebook in "The Story So Far")
+  pageflip(t) {
+    const sw = noise(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+    bp.type = "bandpass"; bp.Q.value = 0.9;
+    bp.frequency.setValueAtTime(380, t);
+    bp.frequency.exponentialRampToValueAtTime(1700, t + 0.26);
+    bp.frequency.exponentialRampToValueAtTime(650, t + 0.55);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(0.5, t + 0.2);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.58);
+    sw.connect(bp).connect(g).connect(master);
+    sw.start(t, Math.random()); sw.stop(t + 0.6);
+    // crackle: lots of tiny, uneven ticks of bright noise while the paper bends
+    for (let k = 0; k < 16; k++) {
+      const at = t + 0.04 + Math.random() * 0.4;
+      burst(at, { freq: 3200 + Math.random() * 2600, q: 2.5, dur: 0.006 + Math.random() * 0.012, gain: 0.05 + Math.random() * 0.12 });
+    }
+    // the slap as it lands
+    const th = noise(), lp = ctx.createBiquadFilter(), tg = ctx.createGain();
+    lp.type = "lowpass"; lp.frequency.value = 900;
+    tg.gain.setValueAtTime(0.001, t + 0.5);
+    tg.gain.exponentialRampToValueAtTime(0.42, t + 0.515);
+    tg.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+    th.connect(lp).connect(tg).connect(master);
+    th.start(t + 0.5, Math.random()); th.stop(t + 0.62);
+  },
   page(t) {
     const n = noise(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     f.type = "bandpass"; f.Q.value = 0.7;

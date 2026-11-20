@@ -1,12 +1,12 @@
 // app.js — motion orchestration, desk interactions, section rendering.
-import { play, playFile } from "./sound.js?v=20261120c";
-import { initMusic } from "./music.js?v=20261120c";
-import { initBookshelf } from "./bookshelf.js?v=20261120c";
-import { doodles } from "./doodles.js?v=20261120c";
-import { initCup } from "./cup.js?v=20261120c";
+import { play, playFile } from "./sound.js?v=20261120d";
+import { initMusic } from "./music.js?v=20261120d";
+import { initBookshelf } from "./bookshelf.js?v=20261120d";
+import { doodles } from "./doodles.js?v=20261120d";
+import { initCup } from "./cup.js?v=20261120d";
 import {
   meta, about, kit, tools, experience, projects, playlist, books, marquee,
-} from "./content.js?v=20261120c";
+} from "./content.js?v=20261120d";
 
 const { gsap, ScrollTrigger, Lenis } = window;
 gsap.registerPlugin(ScrollTrigger);
@@ -20,7 +20,7 @@ const canDrag = matchMedia("(pointer: fine)").matches; // mouse/trackpad: object
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 // bump with the ?v= in index.html whenever an image in assets/ is replaced, so browsers refetch it
-const ASSET_V = "20261120c";
+const ASSET_V = "20261120d";
 
 // ------------------------------------------------------------------
 // Paris time + theme (light = Iced Latte / dark = Espresso). The lamp on the desk switches it; with no saved choice it follows the time of day in Paris (evening = lamp on).
@@ -729,7 +729,7 @@ function pass03() {
       // else the synth "page" sound. Browsers only allow sound after a click or key press on the page,
       // so it's silent until the visitor has interacted (never autoplayed); the mute button applies.
       if (wasTurned && turned.some((t, i) => t !== wasTurned[i]) && navigator.userActivation?.hasBeenActive) {
-        playFile("assets/sounds/pageflip.mp3", "page", 1.2);
+        playFile("assets/sounds/pageflip.mp3", "pageflip", 1.2);
       }
       wasTurned = turned;
       // a turned leaf lies on the left, above the earlier ones
@@ -745,12 +745,13 @@ function pass03() {
     };
     const tl = gsap.timeline({ defaults: { ease: "none" }, onUpdate: sync });
     leaves.forEach((leaf, i) => {
-      const t0 = i * 1.25;
+      const t0 = 0.25 + i * 1.3; // a short hold on each spread before the next turn starts
       const ir = { immediateRender: false };
       tl.fromTo(leaf, { rotationY: 0 }, { rotationY: -180, duration: 1, ease: "sine.inOut" }, t0)
         // paper isn't rigid: it lifts toward you and bows a little mid-turn, then lies flat again
-        .fromTo(leaf, { z: 0, skewY: 0 }, { z: 46, skewY: -3.5, duration: 0.5, ease: "sine.out", ...ir }, t0)
-        .to(leaf, { z: 0, skewY: 0, duration: 0.5, ease: "sine.in" }, t0 + 0.5)
+        // (flat at rest; it only lifts and bows around the middle of the turn)
+        .fromTo(leaf, { z: 0, skewY: 0 }, { z: 32, skewY: -1.6, duration: 0.5, ease: "sine.inOut", ...ir }, t0)
+        .to(leaf, { z: 0, skewY: 0, duration: 0.5, ease: "sine.inOut" }, t0 + 0.5)
         // the shade darkens the page as it lifts toward the reader, then clears as it lands
         .fromTo(shades[i], { opacity: 0 }, { opacity: 0.32, duration: 0.5, ease: "power1.in", ...ir }, t0)
         .to(shades[i], { opacity: 0, duration: 0.5, ease: "power1.out" }, t0 + 0.5)
@@ -759,9 +760,9 @@ function pass03() {
         .to(castR, { opacity: 0, duration: 0.06 }, t0 + 0.45)
         .fromTo(castL, { opacity: 0.6, scaleX: 0.75 }, { opacity: 0, scaleX: 1.15, duration: 0.5, ease: "sine.out", ...ir }, t0 + 0.5); // wider than the page, so it shows past its edge
     });
-    tl.to({}, { duration: 0.2 }); // a beat on the last spread before the page scrolls on
+    tl.to({}, { duration: 0.25 }); // a beat on the last spread before the page scrolls on
     const total = tl.duration();
-    const stops = [0, 1.1 / total, 2.35 / total]; // progress at which each spread is fully open
+    const stops = [0, 1.35 / total, 2.65 / total]; // progress at which each spread is fully open
 
     const st = ScrollTrigger.create({
       trigger: "#p03", start: "top top", end: "+=" + Math.round(innerHeight * 2.5), pin: true, scrub: 1.1,
