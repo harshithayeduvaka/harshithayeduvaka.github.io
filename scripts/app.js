@@ -1,12 +1,12 @@
 // app.js — motion orchestration, desk interactions, section rendering.
-import { play, playFile } from "./sound.js?v=20261120g";
-import { initMusic } from "./music.js?v=20261120g";
-import { initBookshelf } from "./bookshelf.js?v=20261120g";
-import { doodles } from "./doodles.js?v=20261120g";
-import { initCup } from "./cup.js?v=20261120g";
+import { play, playFile } from "./sound.js?v=20261121a";
+import { initMusic } from "./music.js?v=20261121a";
+import { initBookshelf } from "./bookshelf.js?v=20261121a";
+import { doodles } from "./doodles.js?v=20261121a";
+import { initCup } from "./cup.js?v=20261121a";
 import {
   meta, about, kit, tools, experience, projects, playlist, books, marquee,
-} from "./content.js?v=20261120g";
+} from "./content.js?v=20261121a";
 
 const { gsap, ScrollTrigger, Lenis } = window;
 gsap.registerPlugin(ScrollTrigger);
@@ -20,7 +20,7 @@ const canDrag = matchMedia("(pointer: fine)").matches; // mouse/trackpad: object
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 // bump with the ?v= in index.html whenever an image in assets/ is replaced, so browsers refetch it
-const ASSET_V = "20261120g";
+const ASSET_V = "20261121a";
 
 // ------------------------------------------------------------------
 // Paris time + theme (light = Iced Latte / dark = Espresso). The lamp on the desk switches it; with no saved choice it follows the time of day in Paris (evening = lamp on).
@@ -986,6 +986,7 @@ function contact() {
   send.href = `mailto:${meta.email}`;
   $("#resume").href = meta.resume;
   $("#linkedin").href = meta.linkedin;
+  if ($("#github") && meta.github) $("#github").href = meta.github;
 
   // email menu: Copy email / Send an email. Closes on outside click, Esc, or after a choice.
   const setOpen = (on, kb = false) => {

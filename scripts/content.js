@@ -10,6 +10,7 @@ export const meta = {
   coords: "48.8566° N · 2.3522° E",
   email: "yeduvakaharshitha@gmail.com",
   linkedin: "https://www.linkedin.com/in/harshithayeduvaka/",
+  github: "https://github.com/harshithayeduvaka",
   portfolio: "#", // TODO: real portfolio/repo URL
   resume: "resume.pdf",
   positioning:
