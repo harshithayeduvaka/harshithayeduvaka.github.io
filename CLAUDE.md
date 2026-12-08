@@ -164,7 +164,7 @@ Headless Chrome doesn't advance GSAP's ticker here: screenshot with --force-pref
 to see the composed final state.
 
 ## Cookie consent + GA4 (2026-12-08)
-- scripts/consent.js (classic script in <head>): GA4 G-D0GJLG5FXR via gtag.js (the GTM container GTM-K5LQKK34 is NOT on the page: one Google tag only). Consent Mode v2 defaults all "denied"; gtag.js only loads after Accept (CNIL: nothing reaches Google before consent). Google signals + ad personalisation off.
+- scripts/consent.js (classic script in <head>): GA4 G-ESRMM367XX via gtag.js (the GTM container GTM-K5LQKK34 is NOT on the page: one Google tag only). Consent Mode v2 defaults all "denied"; gtag.js only loads after Accept (CNIL: nothing reaches Google before consent). Google signals + ad personalisation off.
 - Banner copy is hers ("Hi! Quick favour?" ... "Happy to help! 🍪" / "No thanks"). Her rules: both buttons the same size and style (never a tiny grey "no"), and keep the "Saying no is totally okay too" line.
 - Choice in localStorage "hy-consent" ({v, t}), re-asked after ~6 months. Footer "Cookie settings" reopens it; No thanks clears _ga cookies. Empty TAG_ID = no banner, no tag.
 - Testing note: headless Chrome's viewport is never narrower than 500px; a 390px screenshot is a crop, not the layout.

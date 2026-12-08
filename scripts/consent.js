@@ -8,7 +8,7 @@
    - "Cookie settings" in the footer reopens the banner so a visitor can change their mind.
    Loaded as a classic script in <head>, before app.js. */
 (function () {
-  var TAG_ID = "G-D0GJLG5FXR";
+  var TAG_ID = "G-ESRMM367XX";
   if (!/^G-[A-Z0-9]+$/.test(TAG_ID)) return;
 
   var KEY = "hy-consent", MAX_AGE = 1000 * 60 * 60 * 24 * 182;
