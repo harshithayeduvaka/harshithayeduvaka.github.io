@@ -1247,3 +1247,27 @@ html.is-dragging-obj, html.is-dragging-obj * { user-select: none !important; -we
   .slide { transform: none !important; } /* deck: cross-fade only */
   .cup__steam i { display: none; }
 }
+
+/* Cookie consent banner (scripts/consent.js). Bottom centre, above the boot loader; equal-weight buttons (CNIL). */
+.consent {
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 300;
+  width: min(560px, calc(100vw - 32px));
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
+  padding: 16px 20px; border-radius: var(--radius-lg);
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  box-shadow: var(--shadow-soft); font-family: var(--font); font-size: var(--fs-13); line-height: 1.5;
+}
+.consent[hidden] { display: none; }
+.consent__text { flex: 1 1 260px; margin: 0; }
+.consent__btns { display: flex; gap: 10px; flex: 0 0 auto; }
+.consent__btn {
+  font: inherit; font-weight: 600; min-width: 96px; min-height: 44px; padding: 0 18px; cursor: pointer;
+  border-radius: var(--radius-pill); border: 1px solid var(--text); background: transparent; color: var(--text);
+  transition: background var(--dur-fast) var(--ease);
+}
+.consent__btn:hover { background: var(--hover-fill); }
+.consent__btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.footer__cookies {
+  font: inherit; color: var(--link); background: none; border: 0; padding: 0; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px;
+}

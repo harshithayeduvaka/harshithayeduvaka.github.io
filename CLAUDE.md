@@ -162,3 +162,6 @@ differ, so GitHub Pages serves it as a project site at
 Headless-Chrome testing: the window can't go below 500px wide; test phones via an iframe of fixed width.
 Headless Chrome doesn't advance GSAP's ticker here: screenshot with --force-prefers-reduced-motion
 to see the composed final state.
+
+## Cookie consent + GTM (2026-12-08)
+- scripts/consent.js (classic script in <head>): Google Tag Manager GTM-K5LQKK34 with Consent Mode v2 defaults all "denied". gtm.js is only loaded after the visitor clicks Accept (CNIL: nothing reaches Google before consent). Banner = equal Refuse/Accept buttons, bottom centre; choice in localStorage "hy-consent" ({v, t}), re-asked after ~6 months. Footer "Cookie settings" reopens it; Refuse clears _ga cookies. Empty TAG_ID = no banner, no tag. GA4 itself is configured inside the GTM container, not in the code.
